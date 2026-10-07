@@ -1,54 +1,177 @@
 .desktop-workspace {
     flex: 1;
     position: relative;
-    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 50%, var(--bg-primary) 100%);
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.desktop-workspace::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
 }
 
 .os-window {
     position: absolute;
-    width: 450px;
-    height: 320px;
+    width: 500px;
+    height: 400px;
     background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     resize: both;
+    transition: all var(--transition-base);
+    cursor: grab;
+    backdrop-filter: var(--backdrop-blur);
+    z-index: 10;
+}
+
+.os-window:active {
+    cursor: grabbing;
+}
+
+.os-window:focus-within {
+    border-color: var(--accent-primary);
+    box-shadow: var(--shadow-xl), var(--shadow-glow-indigo);
+    z-index: 20;
 }
 
 .window-header {
-    background: var(--bg-primary);
-    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+    padding: var(--spacing-md) var(--spacing-lg);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    cursor: grab;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.85rem;
-    font-weight: 600;
+    border-bottom: 1px solid var(--border-light);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    user-select: none;
 }
 
-.window-controls { display: flex; gap: 0.35rem; }
-.win-btn { width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer; }
-.win-close { background: #ef4444; }
-.win-minimize { background: #f59e0b; }
+.window-controls {
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: center;
+}
 
-.window-body { flex: 1; padding: 1rem; overflow-y: auto; font-family: var(--font-mono); font-size: 0.85rem; }
-
-.os-taskbar {
-    height: 48px;
-    background: var(--bg-secondary);
-    border-top: 1px solid var(--border);
+.win-btn {
+    width: 28px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
     display: flex;
     align-items: center;
-    padding: 0 1rem;
-    gap: 1rem;
-    z-index: 1000;
+    justify-content: center;
+    font-size: var(--font-size-xs);
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
 }
 
-.start-btn { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
-.taskbar-windows { flex: 1; display: flex; gap: 0.5rem; }
-.taskbar-clock { font-family: var(--font-mono); font-size: 0.9rem; }
+.win-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.win-close:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--accent-error);
+}
+
+.window-body {
+    flex: 1;
+    padding: var(--spacing-lg);
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.os-taskbar {
+    height: 56px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--spacing-lg);
+    gap: var(--spacing-lg);
+    z-index: 1000;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+    backdrop-filter: var(--backdrop-blur-light);
+}
+
+.start-btn {
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    color: white;
+    border: none;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    transition: all var(--transition-base);
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg), var(--shadow-glow-indigo);
+}
+
+.taskbar-windows {
+    flex: 1;
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    overflow-x: auto;
+}
+
+.taskbar-btn {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-light);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    transition: all var(--transition-base);
+}
+
+.taskbar-btn.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: white;
+    box-shadow: var(--shadow-glow-indigo);
+}
+
+.taskbar-clock {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-base);
+    color: var(--text-primary);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+}

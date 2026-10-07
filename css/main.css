@@ -1,4 +1,3 @@
-/* ========== GLOBAL RESET & BASE ========== */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -16,7 +15,6 @@ body {
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: var(--font-size-base);
-    font-weight: var(--font-weight-regular);
     line-height: 1.6;
     height: 100vh;
     display: flex;
@@ -25,21 +23,10 @@ body {
     letter-spacing: -0.3px;
 }
 
-/* ========== TYPOGRAPHY ========== */
 h1, h2, h3, h4, h5, h6 {
     font-weight: var(--font-weight-bold);
     line-height: 1.2;
     letter-spacing: -0.5px;
-}
-
-h1 { font-size: var(--font-size-3xl); }
-h2 { font-size: var(--font-size-2xl); }
-h3 { font-size: var(--font-size-xl); }
-h4 { font-size: var(--font-size-lg); }
-
-p {
-    color: var(--text-secondary);
-    line-height: 1.7;
 }
 
 a {
@@ -52,7 +39,6 @@ a:hover {
     color: var(--accent-primary-hover);
 }
 
-/* ========== HEADER NAVIGATION ========== */
 .site-header {
     display: flex;
     justify-content: space-between;
@@ -73,8 +59,6 @@ a:hover {
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
     color: var(--text-primary);
-    text-decoration: none;
-    letter-spacing: -0.5px;
 }
 
 .logo-icon {
@@ -125,7 +109,6 @@ a:hover {
     margin-left: auto;
 }
 
-/* ========== MAIN APP CONTAINER ========== */
 .app-main {
     flex: 1;
     position: relative;
@@ -134,7 +117,6 @@ a:hover {
     flex-direction: column;
 }
 
-/* ========== TAB CONTENT ========== */
 .tab-content {
     display: none;
     flex: 1;
@@ -154,26 +136,6 @@ a:hover {
     to { opacity: 1; }
 }
 
-/* Scrollbar styling */
-.tab-content::-webkit-scrollbar {
-    width: 8px;
-}
-
-.tab-content::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.tab-content::-webkit-scrollbar-thumb {
-    background: var(--border-medium);
-    border-radius: var(--radius-sm);
-    transition: background var(--transition-base);
-}
-
-.tab-content::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-primary);
-}
-
-/* ========== CARDS & PANELS ========== */
 .hero-card, .panel {
     background: var(--bg-panel);
     border: 1px solid var(--border-light);
@@ -182,19 +144,6 @@ a:hover {
     backdrop-filter: var(--backdrop-blur);
     box-shadow: var(--shadow-md);
     transition: all var(--transition-base);
-    position: relative;
-    overflow: hidden;
-}
-
-.hero-card::before, .panel::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, transparent 100%);
-    pointer-events: none;
 }
 
 .hero-card:hover, .panel:hover {
@@ -203,16 +152,6 @@ a:hover {
     background: var(--bg-hover);
 }
 
-.hero-card h2, .panel h3 {
-    color: var(--text-primary);
-    margin-bottom: var(--spacing-md);
-}
-
-.hero-card p, .panel p {
-    margin-bottom: var(--spacing-md);
-}
-
-/* ========== QUICK STATS ========== */
 .quick-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -226,26 +165,16 @@ a:hover {
     border-radius: var(--radius-md);
     border: 1px solid var(--border-light);
     font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
     color: var(--text-secondary);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: all var(--transition-base);
-}
-
-.stat-badge:hover {
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    box-shadow: var(--shadow-glow-indigo);
 }
 
 .stat-badge strong {
     color: var(--text-primary);
-    font-weight: var(--font-weight-bold);
 }
 
-/* ========== FILE INPUT ========== */
 .file-input {
     display: block;
     width: 100%;
@@ -255,8 +184,6 @@ a:hover {
     background: var(--bg-tertiary);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all var(--transition-base);
-    font-family: var(--font-sans);
 }
 
 .file-input:hover {
@@ -264,13 +191,6 @@ a:hover {
     background: var(--bg-hover);
 }
 
-.file-input:focus {
-    outline: none;
-    border-color: var(--accent-primary);
-    box-shadow: var(--shadow-glow-indigo);
-}
-
-/* ========== OUTPUT BOX ========== */
 .output-box {
     margin-top: var(--spacing-md);
     padding: var(--spacing-lg);
@@ -279,152 +199,8 @@ a:hover {
     border: 1px solid var(--border-light);
     font-family: var(--font-mono);
     font-size: var(--font-size-sm);
-    line-height: 1.5;
-    word-break: break-all;
     color: var(--accent-success);
     max-height: 300px;
     overflow-y: auto;
     white-space: pre-wrap;
-}
-
-/* ========== BUTTONS ========== */
-button {
-    font-family: var(--font-sans);
-    cursor: pointer;
-    transition: all var(--transition-base);
-    border: none;
-    border-radius: var(--radius-md);
-    font-weight: var(--font-weight-medium);
-}
-
-.btn-primary {
-    background: var(--accent-primary);
-    color: white;
-    padding: var(--spacing-sm) var(--spacing-lg);
-    font-size: var(--font-size-base);
-    box-shadow: var(--shadow-md);
-}
-
-.btn-primary:hover {
-    background: var(--accent-primary-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-glow-indigo);
-}
-
-.btn-primary:active {
-    transform: translateY(0);
-}
-
-.btn-secondary {
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-    padding: var(--spacing-sm) var(--spacing-lg);
-    font-size: var(--font-size-base);
-    border: 1px solid var(--border-light);
-}
-
-.btn-secondary:hover {
-    background: var(--bg-hover);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-}
-
-/* ========== FORM ELEMENTS ========== */
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-textarea,
-select {
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-md);
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-family: var(--font-sans);
-    font-size: var(--font-size-base);
-    transition: all var(--transition-base);
-}
-
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="password"]:focus,
-input[type="number"]:focus,
-textarea:focus,
-select:focus {
-    outline: none;
-    border-color: var(--accent-primary);
-    background: var(--bg-secondary);
-    box-shadow: var(--shadow-glow-indigo);
-}
-
-textarea {
-    resize: vertical;
-    min-height: 100px;
-}
-
-/* ========== UTILITY CLASSES ========== */
-.container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 var(--spacing-lg);
-}
-
-.flex-center {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.flex-between {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.gap-xs { gap: var(--spacing-xs); }
-.gap-sm { gap: var(--spacing-sm); }
-.gap-md { gap: var(--spacing-md); }
-.gap-lg { gap: var(--spacing-lg); }
-
-.text-center { text-align: center; }
-.text-muted { color: var(--text-tertiary); }
-
-/* ========== RESPONSIVE ========== */
-@media (max-width: 768px) {
-    .site-header {
-        flex-wrap: wrap;
-        gap: var(--spacing-md);
-    }
-
-    .main-nav {
-        order: 3;
-        width: 100%;
-        gap: var(--spacing-sm);
-        flex-wrap: wrap;
-    }
-
-    .header-actions {
-        margin-left: 0;
-    }
-
-    .tab-content {
-        padding: var(--spacing-lg) var(--spacing-md);
-    }
-
-    .hero-card, .panel {
-        padding: var(--spacing-lg);
-    }
-
-    .quick-stats {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
 }
