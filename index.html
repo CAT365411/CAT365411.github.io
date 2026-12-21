@@ -3,81 +3,379 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LibreHub — Web OS & Developer Platform</title>
-
-    <!-- Modular Stylesheets -->
+    <meta name="description" content="LibreHub is a lightweight, privacy-first collection of browser-based IT tools.">
+    <title>LibreHub — Free Client-Side IT Hub</title>
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/main.css">
     <link rel="stylesheet" href="./css/os-desktop.css">
 </head>
 <body>
-
-    <!-- Main Navigation / Header -->
     <header class="site-header">
-        <div class="brand">
-            <span class="logo-icon">⚡</span>
+        <a class="brand" href="#dashboard" aria-label="LibreHub home">
+            <span class="logo-icon" aria-hidden="true">⚡</span>
             <h1>LibreHub</h1>
-        </div>
-        <nav class="main-nav">
-            <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
-            <button class="nav-btn" data-tab="web-os">Web OS Desktop</button>
-            <button class="nav-btn" data-tab="crypto">Crypto Utilities</button>
-            <button class="nav-btn" data-tab="api-docs">API & HITL Sandbox</button>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <button class="nav-btn active" data-tab="dashboard" aria-current="page">Home</button>
+            <button class="nav-btn" data-tab="web-os">Web OS</button>
+            <button class="nav-btn" data-tab="crypto">File hash</button>
+            <button class="nav-btn" data-tab="tools">IT tools</button>
+            <button class="nav-btn" data-tab="ai">Local AI</button>
+            <button class="nav-btn" data-tab="api-docs">About</button>
         </nav>
         <div class="header-actions">
-            <button id="theme-toggle" class="icon-btn" title="Toggle Theme">🌓</button>
+            <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">🌓</button>
         </div>
     </header>
 
-    <!-- App Content Container -->
     <main class="app-main">
-        <!-- Dashboard Tab -->
-        <section id="tab-dashboard" class="tab-content active">
+        <section id="tab-dashboard" class="tab-content active" aria-labelledby="dashboard-title">
             <div class="hero-card">
-                <h2>Welcome to LibreHub Professional</h2>
-                <p>A professionally structured hobby platform featuring client-side utilities, interactive API documentation, and an in-browser Web OS simulation.</p>
+                <p class="eyebrow">Free • Private • Browser-based</p>
+                <h2 id="dashboard-title">Your everyday IT toolbox.</h2>
+                <p>LibreHub brings practical developer and network utilities together. Standard tools run locally in your browser—no account, backend, or uploads.</p>
                 <div class="quick-stats">
-                    <div class="stat-badge">Architecture: <strong>ES6 Modular</strong></div>
-                    <div class="stat-badge">Storage Footprint: <strong>~45 KB</strong></div>
-                    <div class="stat-badge">Hosting: <strong>GitHub Pages (Unmetered)</strong></div>
+                    <div class="stat-badge">Hosting <strong>GitHub Pages</strong></div>
+                    <div class="stat-badge">Processing <strong>On your device</strong></div>
+                    <div class="stat-badge">Cost <strong>Always free</strong></div>
                 </div>
+                <div class="quick-links">
+                    <button class="nav-btn" type="button" data-open-tab="tools">Open IT tools</button>
+                    <button class="nav-btn" type="button" data-open-tab="crypto">Hash a file</button>
+                </div>
+            </div>
+            <div class="tool-grid">
+                <article class="panel"><h3>Network</h3><p>Calculate IPv4 and IPv6 subnets, inspect file permissions, and check SPF/DMARC record syntax.</p></article>
+                <article class="panel"><h3>Developer</h3><p>Encode text, inspect certificates, compare hashes, and build common command-line snippets.</p></article>
+                <article class="panel"><h3>AI, by choice</h3><p>Load a browser model only after opting in, or connect to a local Ollama / LM Studio endpoint.</p></article>
             </div>
         </section>
 
-        <!-- Web OS Desktop Tab Container -->
-        <section id="tab-web-os" class="tab-content">
-            <div id="desktop-workspace" class="desktop-workspace">
-                <!-- Windows will be injected dynamically here -->
-            </div>
-            <!-- OS Taskbar -->
+        <section id="tab-web-os" class="tab-content" aria-label="Web OS desktop">
+            <div id="desktop-workspace" class="desktop-workspace" aria-label="Desktop workspace"></div>
             <footer class="os-taskbar">
-                <button id="start-menu-btn" class="start-btn">🪟 Start</button>
-                <div id="taskbar-windows" class="taskbar-windows"></div>
-                <div class="taskbar-clock" id="os-clock">00:00</div>
+                <button id="start-menu-btn" class="start-btn" type="button">🪟 Start</button>
+                <div id="taskbar-windows" class="taskbar-windows" aria-label="Open windows"></div>
+                <time class="taskbar-clock" id="os-clock" aria-label="Current time">--:--</time>
             </footer>
         </section>
 
-        <!-- Crypto Utilities Tab -->
-        <section id="tab-crypto" class="tab-content">
+        <section id="tab-crypto" class="tab-content" aria-labelledby="crypto-title">
             <div class="panel">
-                <h3>Client-Side SHA-256 File Hasher</h3>
-                <p>Compute secure hashes instantly in your browser using the native Web Crypto API—zero uploads required.</p>
+                <p class="eyebrow">Runs locally using Web Crypto</p>
+                <h2 id="crypto-title">SHA-256 file hasher</h2>
+                <p>Select a file to compute its SHA-256 digest. The file is read in your browser and never uploaded.</p>
+                <label class="field-label" for="crypto-file-input">File</label>
                 <input type="file" id="crypto-file-input" class="file-input">
-                <div id="crypto-output" class="output-box">Select a file to generate hash...</div>
+                <label class="field-label" for="expected-hash-input">Expected SHA-256 (optional)</label>
+                <input id="expected-hash-input" type="text" placeholder="64 hexadecimal characters" autocomplete="off" spellcheck="false">
+                <output id="crypto-output" class="output-box" aria-live="polite">Select a file to generate its hash.</output>
+                <output id="hash-compare-output" class="output-box" aria-live="polite">Enter an expected digest to compare.</output>
             </div>
         </section>
 
-        <!-- API Docs & HITL Sandbox Tab -->
-        <section id="tab-api-docs" class="tab-content">
+        <section id="tab-tools" class="tab-content" aria-label="Client-side IT tools">
+            <nav class="tool-subnav" aria-label="IT tool categories" role="tablist">
+                <button class="tool-category-btn active" type="button" role="tab" aria-selected="true" aria-controls="category-developer" data-tool-category="developer">Developer</button>
+                <button class="tool-category-btn" type="button" role="tab" aria-selected="false" aria-controls="category-encoders" data-tool-category="encoders">Encoders &amp; Time</button>
+                <button class="tool-category-btn" type="button" role="tab" aria-selected="false" aria-controls="category-security" data-tool-category="security">Security &amp; Crypto</button>
+                <button class="tool-category-btn" type="button" role="tab" aria-selected="false" aria-controls="category-networking" data-tool-category="networking">Networking</button>
+                <button class="tool-category-btn" type="button" role="tab" aria-selected="false" aria-controls="category-builders" data-tool-category="builders">Command Builders</button>
+            </nav>
+
+            <section id="category-developer" class="tool-category active" role="tabpanel">
+                <article class="panel">
+                    <p class="eyebrow">IPv4 networking</p>
+                    <h2>CIDR / Subnet calculator</h2>
+                    <div class="form-row">
+                        <label class="field-label" for="cidr-input">IPv4 address and prefix</label>
+                        <input id="cidr-input" type="text" placeholder="192.168.1.10/24" autocomplete="off">
+                        <button id="cidr-calculate" class="action-btn" type="button">Calculate</button>
+                    </div>
+                    <output id="cidr-output" class="output-box" aria-live="polite">Enter an address such as 192.168.1.10/24.</output>
+                </article>
+                <article class="panel">
+                    <p class="eyebrow">Scheduling</p>
+                    <h2>Cron explainer &amp; validator</h2>
+                    <label class="field-label" for="cron-input">Five-field cron expression</label>
+                    <div class="form-row">
+                        <input id="cron-input" type="text" placeholder="*/5 * * * *" autocomplete="off">
+                        <button id="cron-explain" class="action-btn" type="button">Explain</button>
+                    </div>
+                    <output id="cron-output" class="output-box" aria-live="polite">Supports standard five-field minute, hour, day-of-month, month, and day-of-week expressions.</output>
+                </article>
+                <article class="panel">
+                    <p class="eyebrow">Read-only decoding</p>
+                    <h2>JWT decoder</h2>
+                    <p>Decodes the header and payload only. It does not verify signatures or establish that a token is trustworthy.</p>
+                    <label class="field-label" for="jwt-input">JSON Web Token</label>
+                    <textarea id="jwt-input" rows="3" placeholder="Paste a JWT to decode locally"></textarea>
+                    <button id="jwt-decode" class="action-btn" type="button">Decode locally</button>
+                    <output id="jwt-output" class="output-box" aria-live="polite">No token decoded.</output>
+                </article>
+                <article class="panel tool-card-wide">
+                    <p class="eyebrow">JSON utilities</p>
+                    <h2>Format &amp; diff JSON</h2>
+                    <div class="split-fields">
+                        <div><label class="field-label" for="json-left">JSON input A</label><textarea id="json-left" rows="6" spellcheck="false" placeholder='{"name":"LibreHub"}'></textarea></div>
+                        <div><label class="field-label" for="json-right">JSON input B (for diff)</label><textarea id="json-right" rows="6" spellcheck="false" placeholder='{"name":"LibreHub","version":2}'></textarea></div>
+                    </div>
+                    <div class="button-row">
+                        <button id="json-format" class="action-btn" type="button">Format A</button>
+                        <button id="json-diff" class="action-btn secondary-btn" type="button">Compare A &amp; B</button>
+                    </div>
+                    <output id="json-output" class="output-box" aria-live="polite">Formatted JSON or differences will appear here.</output>
+                </article>
+                <article class="panel tool-card-wide">
+                    <p class="eyebrow">Pattern matching</p>
+                    <h2>Regex tester</h2>
+                    <div class="split-fields">
+                        <div><label class="field-label" for="regex-pattern">Pattern (without slashes)</label><input id="regex-pattern" type="text" placeholder="\bword\b" spellcheck="false"></div>
+                        <div><label class="field-label" for="regex-flags">Flags</label><input id="regex-flags" type="text" placeholder="gi" spellcheck="false"></div>
+                    </div>
+                    <label class="field-label" for="regex-test">Test text</label>
+                    <textarea id="regex-test" rows="4" placeholder="Enter text to test locally"></textarea>
+                    <button id="regex-run" class="action-btn" type="button">Test expression</button>
+                    <output id="regex-output" class="output-box" aria-live="polite">Matches will appear here.</output>
+                </article>
+            </section>
+
+            <section id="category-encoders" class="tool-category" role="tabpanel" hidden>
+                <article class="panel">
+                    <p class="eyebrow">Text and files</p>
+                    <h2>Base64 (UTF-8)</h2>
+                    <label class="field-label" for="base64-text">Text to encode</label>
+                    <textarea id="base64-text" rows="4" placeholder="Unicode text is supported"></textarea>
+                    <button id="base64-encode" class="action-btn" type="button">Encode text</button>
+                    <output id="base64-text-output" class="output-box" aria-live="polite">Encoded Base64 appears here.</output>
+                    <label class="field-label" for="base64-decode-input">Base64 to decode</label>
+                    <textarea id="base64-decode-input" rows="3" placeholder="Paste standard Base64"></textarea>
+                    <button id="base64-decode" class="action-btn secondary-btn" type="button">Decode UTF-8</button>
+                    <output id="base64-decode-output" class="output-box" aria-live="polite">Decoded text appears here.</output>
+                    <label class="field-label" for="base64-file">File to encode (maximum 25 MB)</label>
+                    <input id="base64-file" type="file" class="file-input">
+                    <output id="base64-file-output" class="output-box" aria-live="polite">File Base64 will appear here.</output>
+                </article>
+                <article class="panel">
+                    <p class="eyebrow">Text conversion</p>
+                    <h2>URL &amp; HTML entities</h2>
+                    <label class="field-label" for="text-encode-input">Input text</label>
+                    <textarea id="text-encode-input" rows="5" placeholder="Enter text to encode/decode"></textarea>
+                    <div class="button-row">
+                        <button id="url-encode" class="action-btn" type="button">URL encode</button>
+                        <button id="url-decode" class="action-btn secondary-btn" type="button">URL decode</button>
+                        <button id="html-escape" class="action-btn" type="button">HTML escape</button>
+                        <button id="html-unescape" class="action-btn secondary-btn" type="button">HTML unescape</button>
+                    </div>
+                    <output id="text-encode-output" class="output-box" aria-live="polite">Converted text appears here.</output>
+                </article>
+                <article class="panel">
+                    <p class="eyebrow">Date and time</p>
+                    <h2>Unix timestamp converter</h2>
+                    <label class="field-label" for="unix-input">Unix timestamp (seconds or milliseconds)</label>
+                    <div class="form-row">
+                        <input id="unix-input" type="text" placeholder="1735689600" inputmode="decimal">
+                        <button id="unix-to-date" class="action-btn" type="button">To date</button>
+                    </div>
+                    <output id="unix-date-output" class="output-box" aria-live="polite">ISO and local time appear here.</output>
+                    <label class="field-label" for="date-input">Date and time (local)</label>
+                    <div class="form-row">
+                        <input id="date-input" type="datetime-local">
+                        <button id="date-to-unix" class="action-btn" type="button">To timestamp</button>
+                    </div>
+                    <output id="date-unix-output" class="output-box" aria-live="polite">Seconds and milliseconds appear here.</output>
+                </article>
+            </section>
+
+            <section id="category-security" class="tool-category" role="tabpanel" hidden>
+                <article class="panel">
+                    <p class="eyebrow">Web Crypto secure randomness</p>
+                    <h2>Password generator</h2>
+                    <label class="field-label" for="password-length">Length (8–128)</label>
+                    <input id="password-length" type="number" min="8" max="128" value="24">
+                    <div class="choice-row">
+                        <label><input type="checkbox" id="password-lower" checked> Lowercase</label>
+                        <label><input type="checkbox" id="password-upper" checked> Uppercase</label>
+                        <label><input type="checkbox" id="password-numbers" checked> Numbers</label>
+                        <label><input type="checkbox" id="password-symbols" checked> Symbols</label>
+                    </div>
+                    <button id="password-generate" class="action-btn" type="button">Generate password</button>
+                    <output id="password-output" class="output-box" aria-live="polite">Generated password and approximate entropy appear here.</output>
+                </article>
+                <article class="panel">
+                    <p class="eyebrow">Random word selection</p>
+                    <h2>Passphrase generator</h2>
+                    <label class="field-label" for="passphrase-words">Words (3–12)</label>
+                    <input id="passphrase-words" type="number" min="3" max="12" value="5">
+                    <button id="passphrase-generate" class="action-btn" type="button">Generate passphrase</button>
+                    <output id="passphrase-output" class="output-box" aria-live="polite">Passphrase and approximate entropy appear here.</output>
+                </article>
+                <article class="panel">
+                    <p class="eyebrow">Unique identifier</p>
+                    <h2>UUID v4 generator</h2>
+                    <button id="uuid-generate" class="action-btn" type="button">Generate UUID</button>
+                    <output id="uuid-output" class="output-box" aria-live="polite">UUID appears here.</output>
+                </article>
+                <article class="panel tool-card-wide">
+                    <p class="eyebrow">Read-only parsing</p>
+                    <h2>X.509 PEM certificate decoder</h2>
+                    <p>Displays selected certificate fields only; it does not verify signatures, trust, revocation, or identity.</p>
+                    <label class="field-label" for="x509-pem">PEM certificate</label>
+                    <textarea id="x509-pem" rows="7" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"></textarea>
+                    <button id="x509-decode" class="action-btn" type="button">Decode certificate</button>
+                    <output id="x509-output" class="output-box" aria-live="polite">Certificate fields appear here.</output>
+                </article>
+            </section>
+
+            <section id="category-networking" class="tool-category" role="tabpanel" hidden>
+                <article class="panel">
+                    <p class="eyebrow">IPv6 networking</p>
+                    <h2>IPv6 CIDR / Subnet calculator</h2>
+                    <label class="field-label" for="ipv6-cidr-input">IPv6 address and prefix</label>
+                    <div class="form-row">
+                        <input id="ipv6-cidr-input" type="text" placeholder="2001:db8::1/64" autocomplete="off">
+                        <button id="ipv6-calculate" class="action-btn" type="button">Calculate</button>
+                    </div>
+                    <output id="ipv6-output" class="output-box" aria-live="polite">Enter an IPv6 CIDR address.</output>
+                </article>
+                <article class="panel">
+                    <p class="eyebrow">File permissions</p>
+                    <h2>chmod calculator</h2>
+                    <label class="field-label" for="chmod-input">Octal or symbolic mode</label>
+                    <div class="form-row">
+                        <input id="chmod-input" type="text" placeholder="755 or rwxr-xr-x" autocomplete="off">
+                        <button id="chmod-calculate" class="action-btn" type="button">Convert</button>
+                    </div>
+                    <output id="chmod-output" class="output-box" aria-live="polite">Octal and symbolic permissions appear here.</output>
+                </article>
+                <article class="panel tool-card-wide">
+                    <p class="eyebrow">DNS record syntax only</p>
+                    <h2>SPF / DMARC checker</h2>
+                    <p>Checks basic record syntax locally. No DNS queries, deliverability tests, or policy evaluations are performed.</p>
+                    <label class="field-label" for="dns-record-type">Record type</label>
+                    <select id="dns-record-type">
+                        <option value="spf">SPF</option>
+                        <option value="dmarc">DMARC</option>
+                    </select>
+                    <label class="field-label" for="dns-record-input">Record value</label>
+                    <textarea id="dns-record-input" rows="4" spellcheck="false" placeholder="v=spf1 include:example.com -all"></textarea>
+                    <button id="dns-record-check" class="action-btn" type="button">Check syntax</button>
+                    <output id="dns-record-output" class="output-box" aria-live="polite">Syntax result appears here.</output>
+                </article>
+            </section>
+
+            <section id="category-builders" class="tool-category" role="tabpanel" hidden>
+                <article class="panel tool-card-wide">
+                    <p class="eyebrow">Generate, review, then run yourself</p>
+                    <h2>Command builders</h2>
+                    <p>These tools only produce text in your browser. Review generated commands before running them in a terminal.</p>
+                    <label class="field-label" for="command-builder-select">Builder</label>
+                    <select id="command-builder-select">
+                        <option value="tar">tar archive</option>
+                        <option value="robocopy">robocopy</option>
+                        <option value="ffmpeg">ffmpeg</option>
+                        <option value="ssh">ssh</option>
+                        <option value="systemd">systemd service unit</option>
+                        <option value="curl">curl to fetch / PowerShell</option>
+                    </select>
+                    <div class="builder-panel" data-builder-panel="tar">
+                        <div class="split-fields">
+                            <div><label class="field-label" for="tar-operation">Operation</label><select id="tar-operation"><option value="create">Create gzip archive</option><option value="extract">Extract gzip archive</option><option value="list">List archive contents</option></select></div>
+                            <div><label class="field-label" for="tar-archive">Archive path</label><input id="tar-archive" type="text" value="archive.tar.gz"></div>
+                        </div>
+                        <label class="field-label" for="tar-paths">Paths to include (one per line, create)</label><textarea id="tar-paths" rows="3" placeholder="folder/\nfile.txt"></textarea>
+                        <label class="field-label" for="tar-directory">Extract destination</label><input id="tar-directory" type="text" value=".">
+                    </div>
+                    <div class="builder-panel" data-builder-panel="robocopy" hidden>
+                        <div class="split-fields">
+                            <div><label class="field-label" for="robocopy-source">Source directory</label><input id="robocopy-source" type="text" placeholder="C:\Source"></div>
+                            <div><label class="field-label" for="robocopy-destination">Destination directory</label><input id="robocopy-destination" type="text" placeholder="D:\Backup"></div>
+                        </div>
+                        <div class="choice-row">
+                            <label><input id="robocopy-recurse" type="checkbox" checked> Include subdirectories (/E)</label>
+                            <label><input id="robocopy-restartable" type="checkbox" checked> Restartable mode (/Z)</label>
+                            <label><input id="robocopy-copy-data" type="checkbox" checked> Copy data, attributes, times</label>
+                        </div>
+                    </div>
+                    <div class="builder-panel" data-builder-panel="ffmpeg" hidden>
+                        <div class="split-fields">
+                            <div><label class="field-label" for="ffmpeg-input">Input file</label><input id="ffmpeg-input" type="text" placeholder="input.mov"></div>
+                            <div><label class="field-label" for="ffmpeg-output">Output file</label><input id="ffmpeg-output" type="text" placeholder="output.mp4"></div>
+                            <div><label class="field-label" for="ffmpeg-video-codec">Video codec</label><select id="ffmpeg-video-codec"><option value="libx264">H.264 (libx264)</option><option value="copy">Copy video</option><option value="libx265">H.265 (libx265)</option></select></div>
+                            <div><label class="field-label" for="ffmpeg-audio-codec">Audio codec</label><select id="ffmpeg-audio-codec"><option value="aac">AAC</option><option value="copy">Copy audio</option><option value="libmp3lame">MP3</option></select></div>
+                        </div>
+                        <label class="field-label" for="ffmpeg-width">Optional output width (pixels)</label><input id="ffmpeg-width" type="number" min="16" max="16384" placeholder="leave blank for unchanged">
+                    </div>
+                    <div class="builder-panel" data-builder-panel="ssh" hidden>
+                        <div class="split-fields">
+                            <div><label class="field-label" for="ssh-user">User (optional)</label><input id="ssh-user" type="text" placeholder="admin"></div>
+                            <div><label class="field-label" for="ssh-host">Host</label><input id="ssh-host" type="text" placeholder="server.example.com"></div>
+                            <div><label class="field-label" for="ssh-port">Port</label><input id="ssh-port" type="number" value="22" min="1" max="65535"></div>
+                            <div><label class="field-label" for="ssh-identity">Identity file (optional)</label><input id="ssh-identity" type="text" placeholder="~/.ssh/id_ed25519"></div>
+                        </div>
+                        <label class="field-label" for="ssh-remote-command">Remote command (optional)</label><input id="ssh-remote-command" type="text" placeholder="uptime">
+                    </div>
+                    <div class="builder-panel" data-builder-panel="systemd" hidden>
+                        <div class="split-fields">
+                            <div><label class="field-label" for="systemd-description">Description</label><input id="systemd-description" type="text" value="Example service"></div>
+                            <div><label class="field-label" for="systemd-user">User (optional)</label><input id="systemd-user" type="text" placeholder="service-user"></div>
+                            <div><label class="field-label" for="systemd-directory">Working directory (optional)</label><input id="systemd-directory" type="text" placeholder="/opt/example"></div>
+                            <div><label class="field-label" for="systemd-restart">Restart policy</label><select id="systemd-restart"><option value="on-failure">on-failure</option><option value="no">no</option><option value="always">always</option></select></div>
+                        </div>
+                        <label class="field-label" for="systemd-exec">ExecStart command (systemd syntax)</label><input id="systemd-exec" type="text" placeholder="/usr/bin/example --serve">
+                    </div>
+                    <div class="builder-panel" data-builder-panel="curl" hidden>
+                        <label class="field-label" for="curl-input">Single curl command (no shell pipelines)</label>
+                        <textarea id="curl-input" rows="5" spellcheck="false" placeholder="curl -X POST -H 'Content-Type: application/json' -d '{&quot;ok&quot;:true}' https://example.com/api"></textarea>
+                    </div>
+                    <button id="command-build" class="action-btn" type="button">Generate command</button>
+                    <output id="command-output" class="output-box" aria-live="polite">Generated text appears here.</output>
+                </article>
+            </section>
+        </section>
+
+        <section id="tab-ai" class="tab-content" aria-labelledby="ai-title">
             <div class="panel">
-                <h3>FastAPI & Human-in-the-Loop (HITL) Queue</h3>
-                <p>Simulate local backend approvals and review mock pipeline requests.</p>
-                <div id="hitl-queue-container"></div>
+                <p class="eyebrow">Opt-in only</p>
+                <h2 id="ai-title">Local AI assistant</h2>
+                <p id="webgpu-status" role="status">WebGPU availability will be checked in this browser.</p>
+                <p>The browser model and its runtime are downloaded only after you press the load button. Model files may be large. No prompt is sent to LibreHub.</p>
+                <button id="load-webgpu-model" class="action-btn" type="button">Load optional WebGPU model</button>
+                <label class="field-label" for="ai-prompt">Prompt</label>
+                <textarea id="ai-prompt" rows="4" placeholder="Ask a question to your selected local model"></textarea>
+                <button id="run-webgpu-prompt" class="action-btn secondary-btn" type="button" disabled>Generate with browser model</button>
+                <output id="webgpu-output" class="output-box" aria-live="polite">No model loaded.</output>
+            </div>
+            <div class="panel">
+                <p class="eyebrow">Optional local endpoint</p>
+                <h2>Ollama / LM Studio</h2>
+                <p>Requests go directly from this browser to the endpoint you provide. The local service must permit browser CORS requests. LibreHub does not relay or store prompts.</p>
+                <label class="field-label" for="local-ai-endpoint">Endpoint URL</label>
+                <input id="local-ai-endpoint" type="url" value="http://localhost:11434/api/chat" spellcheck="false">
+                <label class="field-label" for="local-ai-model">Model name</label>
+                <input id="local-ai-model" type="text" value="llama3.2" autocomplete="off">
+                <button id="run-local-ai" class="action-btn" type="button">Send to local endpoint</button>
+                <output id="local-ai-output" class="output-box" aria-live="polite">No request sent.</output>
+            </div>
+        </section>
+
+        <section id="tab-api-docs" class="tab-content" aria-labelledby="about-title">
+            <div class="panel">
+                <p class="eyebrow">LibreHub V2.5</p>
+                <h2 id="about-title">A lightweight IT hub, not a backend service</h2>
+                <p>Standard tools run in this browser. Model downloads and local AI prompts require explicit actions. Encoders, certificate decoders, and builders do not transmit their inputs.</p>
+                <h3>Privacy notes</h3>
+                <ul class="info-list">
+                    <li>Files and standard tool inputs are processed locally and are not uploaded.</li>
+                    <li>JWT decoding and X.509 parsing do not verify trust, signatures, or identity.</li>
+                    <li>SPF/DMARC checks validate basic syntax only and do not query DNS.</li>
+                    <li>Command builders produce text only; LibreHub never executes generated commands.</li>
+                    <li>LibreHub does not require an account, API key, or hosted backend.</li>
+                </ul>
+                <div id="api-docs-content" class="runtime-capabilities" aria-live="polite"></div>
             </div>
         </section>
     </main>
-
-    <!-- Modular Entry Script -->
     <script type="module" src="./js/app.js"></script>
 </body>
 </html>

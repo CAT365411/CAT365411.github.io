@@ -1,563 +1,179 @@
-/**
- * LibreHub Utility Engine
- * High-performance, client-side utility suite for developers
- * Zero server dependency, 100% browser-local processing
- */
+const CRON_FIELDS = [
+    { name: 'minute', min: 0, max: 59 },
+    { name: 'hour', min: 0, max: 23 },
+    { name: 'day of month', min: 1, max: 31 },
+    { name: 'month', min: 1, max: 12 },
+    { name: 'day of week', min: 0, max: 7 }
+];
 
-class LibreHubEngine {
-    constructor() {
-        this.state = {
-            input: '',
-            detectedType: null,
-            outputs: {},
-            favorites: [],
-            history: []
-        };
-        
-        this.tools = {
-            json: { name: 'JSON', icon: '{}', processor: this.processJSON.bind(this) },
-            jwt: { name: 'JWT', icon: '🔐', processor: this.processJWT.bind(this) },
-            base64: { name: 'Base64', icon: '📝', processor: this.processBase64.bind(this) },
-            hash: { name: 'Hash', icon: '#️⃣', processor: this.processHash.bind(this) },
-            url: { name: 'URL', icon: '🔗', processor: this.processURL.bind(this) },
-            regex: { name: 'Regex', icon: '🎯', processor: this.processRegex.bind(this) },
-            timestamp: { name: 'Timestamp', icon: '⏰', processor: this.processTimestamp.bind(this) },
-            ipaddr: { name: 'IP Address', icon: '🌐', processor: this.processIP.bind(this) }
-        };
-
-        this.loadState();
-        this.init();
+export async function sha256Hex(data) {
+    if (!globalThis.crypto?.subtle) {
+        throw new Error('Web Crypto is unavailable. Use HTTPS or localhost in a supported browser.');
     }
 
-    /**
-     * Initialize the engine and attach event listeners
-     */
-    init() {
-        this.attachInputListener();
-        this.attachGlobalShortcuts();
-        this.render();
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function ipv4ToInteger(address) {
+    const octets = address.split('.');
+    if (octets.length !== 4 || octets.some(octet => !/^\d{1,3}$/.test(octet) || Number(octet) > 255)) {
+        throw new Error('Enter a valid IPv4 address.');
     }
+    return octets.reduce((value, octet) => ((value << 8) | Number(octet)) >>> 0, 0);
+}
 
-    /**
-     * Load saved state from localStorage
-     */
-    loadState() {
-        const saved = localStorage.getItem('librehub:state');
-        if (saved) {
-            try {
-                this.state = JSON.parse(saved);
-            } catch (e) {
-                console.warn('Failed to load saved state');
-            }
-        }
-    }
+function integerToIpv4(value) {
+    return [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join('.');
+}
 
-    /**
-     * Save state to localStorage
-     */
-    saveState() {
-        localStorage.setItem('librehub:state', JSON.stringify(this.state));
-    }
+export function calculateSubnet(input) {
+    const match = input.trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
+    if (!match) throw new Error('Use IPv4 CIDR notation, for example 192.168.1.10/24.');
 
-    /**
-     * Auto-detect input type
-     */
-    detectInputType(input) {
-        input = input.trim();
+    const address = ipv4ToInteger(match[1]);
+    const prefix = Number(match[2]);
+    if (prefix > 32) throw new Error('The IPv4 prefix must be between 0 and 32.');
 
-        // JWT detection (3 base64url parts separated by dots)
-        if (/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(input)) {
-            return 'jwt';
-        }
+    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    const network = (address & mask) >>> 0;
+    const broadcast = (network | (~mask)) >>> 0;
+    const count = 2 ** (32 - prefix);
+    const usableRange = prefix <= 30
+        ? `${integerToIpv4(network + 1)} – ${integerToIpv4(broadcast - 1)}`
+        : prefix === 31 ? `${integerToIpv4(network)} – ${integerToIpv4(broadcast)} (point-to-point)` : 'Single address';
 
-        // JSON detection
-        if ((input.startsWith('{') || input.startsWith('[')) && this.isValidJSON(input)) {
-            return 'json';
-        }
+    return [
+        `Address: ${match[1]}/${prefix}`,
+        `Network: ${integerToIpv4(network)}/${prefix}`,
+        `Netmask: ${integerToIpv4(mask)}`,
+        `Broadcast: ${integerToIpv4(broadcast)}`,
+        `Total addresses: ${count.toLocaleString()}`,
+        `Usable host range: ${usableRange}`
+    ].join('\n');
+}
 
-        // Base64 detection
-        if (/^[A-Za-z0-9+/]{20,}={0,2}$/.test(input) && input.length % 4 === 0) {
-            return 'base64';
-        }
-
-        // URL detection
-        if (/^https?:\/\//.test(input)) {
-            return 'url';
-        }
-
-        // Unix timestamp (10 digits)
-        if (/^\d{10}$/.test(input)) {
-            return 'timestamp';
-        }
-
-        // Email detection
-        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) {
-            return 'email';
-        }
-
-        // IPv4 detection
-        if (/^(\d{1,3}\.){3}\d{1,3}$/.test(input) && this.isValidIP(input)) {
-            return 'ipaddr';
-        }
-
-        return null;
-    }
-
-    /**
-     * Validate JSON
-     */
-    isValidJSON(str) {
-        try {
-            JSON.parse(str);
-            return true;
-        } catch {
+function validateCronField(value, field) {
+    return value.split(',').every(part => {
+        const stepParts = part.split('/');
+        if (stepParts.length > 2 || (stepParts.length === 2 && (!/^\d+$/.test(stepParts[1]) || Number(stepParts[1]) < 1))) {
             return false;
         }
-    }
 
-    /**
-     * Validate IP address
-     */
-    isValidIP(ip) {
-        const parts = ip.split('.');
-        return parts.length === 4 && parts.every(part => {
-            const num = parseInt(part, 10);
-            return num >= 0 && num <= 255;
-        });
-    }
+        const range = stepParts[0];
+        if (range === '*') return true;
+        const bounds = range.split('-');
+        if (bounds.length > 2 || bounds.some(bound => !/^\d+$/.test(bound))) return false;
 
-    /**
-     * Attach input listener for real-time processing
-     */
-    attachInputListener() {
-        const inputElement = document.getElementById('smart-input');
-        if (!inputElement) return;
+        const start = Number(bounds[0]);
+        const end = bounds.length === 2 ? Number(bounds[1]) : start;
+        return start >= field.min && start <= field.max &&
+            end >= field.min && end <= field.max && start <= end;
+    });
+}
 
-        inputElement.addEventListener('input', (e) => {
-            this.state.input = e.target.value;
-            this.state.detectedType = this.detectInputType(this.state.input);
-            this.processAllTools();
-            this.saveState();
-            this.render();
-        });
+function describeCronField(value) {
+    if (value === '*') return 'every value';
+    const step = value.match(/^\*\/(\d+)$/);
+    if (step) return `every ${step[1]}`;
+    if (value.includes('/')) return `${value} (step/range)`;
+    if (value.includes(',')) return `values ${value}`;
+    if (value.includes('-')) return `from ${value.replace('-', ' through ')}`;
+    return `at ${value}`;
+}
 
-        inputElement.addEventListener('paste', (e) => {
-            setTimeout(() => {
-                this.state.input = inputElement.value;
-                this.state.detectedType = this.detectInputType(this.state.input);
-                this.processAllTools();
-                this.saveState();
-                this.render();
-            }, 0);
-        });
+export function explainCron(expression) {
+    const fields = expression.trim().split(/\s+/);
+    if (fields.length !== 5) throw new Error('A standard cron expression must contain exactly five fields.');
 
-        inputElement.value = this.state.input;
-    }
-
-    /**
-     * Process all available tools on current input
-     */
-    processAllTools() {
-        for (const [key, tool] of Object.entries(this.tools)) {
-            try {
-                this.state.outputs[key] = tool.processor(this.state.input);
-            } catch (e) {
-                this.state.outputs[key] = { error: e.message };
-            }
+    fields.forEach((value, index) => {
+        if (!validateCronField(value, CRON_FIELDS[index])) {
+            throw new Error(`Invalid ${CRON_FIELDS[index].name} field: "${value}".`);
         }
+    });
+
+    return [
+        'Valid five-field cron expression.',
+        ...fields.map((value, index) => `${CRON_FIELDS[index].name}: ${describeCronField(value)}`)
+    ].join('\n');
+}
+
+function decodeBase64Url(value) {
+    const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
+
+export function decodeJwt(token) {
+    const parts = token.trim().split('.');
+    if (parts.length !== 3 || parts.some(part => !part)) {
+        throw new Error('A JWT must contain three non-empty dot-separated parts.');
     }
 
-    /**
-     * Tool: JSON Processor
-     */
-    processJSON(input) {
-        if (!this.isValidJSON(input)) {
-            return { error: 'Invalid JSON' };
-        }
-        
-        const parsed = JSON.parse(input);
+    try {
         return {
-            valid: true,
-            minified: JSON.stringify(parsed),
-            formatted: JSON.stringify(parsed, null, 2),
-            size: new Blob([input]).size,
-            keys: typeof parsed === 'object' ? Object.keys(parsed).length : 'N/A'
+            header: JSON.parse(decodeBase64Url(parts[0])),
+            payload: JSON.parse(decodeBase64Url(parts[1])),
+            note: 'Read-only decode: the signature has not been verified.'
         };
-    }
-
-    /**
-     * Tool: JWT Decoder
-     */
-    processJWT(input) {
-        const parts = input.split('.');
-        if (parts.length !== 3) {
-            return { error: 'Invalid JWT format' };
-        }
-
-        try {
-            const header = JSON.parse(atob(parts[0]));
-            const payload = JSON.parse(atob(parts[1]));
-            return {
-                header,
-                payload,
-                signature: parts[2],
-                exp: payload.exp ? new Date(payload.exp * 1000).toISOString() : 'N/A'
-            };
-        } catch (e) {
-            return { error: 'Failed to decode JWT' };
-        }
-    }
-
-    /**
-     * Tool: Base64 Encoder/Decoder
-     */
-    processBase64(input) {
-        const results = {};
-
-        // Try to encode
-        try {
-            results.encoded = btoa(unescape(encodeURIComponent(input)));
-        } catch (e) {
-            results.encoded = null;
-        }
-
-        // Try to decode
-        try {
-            results.decoded = decodeURIComponent(escape(atob(input)));
-        } catch (e) {
-            results.decoded = null;
-        }
-
-        return results;
-    }
-
-    /**
-     * Tool: Hash Generator
-     */
-    async processHash(input) {
-        const results = {};
-
-        // SHA-256
-        try {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(input);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            results.sha256 = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch (e) {
-            results.sha256 = null;
-        }
-
-        // MD5 (using simple hash for demo)
-        results.md5 = this.simpleMD5(input);
-
-        return results;
-    }
-
-    /**
-     * Simple MD5 implementation (for demo purposes)
-     */
-    simpleMD5(input) {
-        let hash = 0;
-        for (let i = 0; i < input.length; i++) {
-            const char = input.charCodeAt(i);
-            hash = ((hash << 5) - hash) + char;
-            hash = hash & hash;
-        }
-        return Math.abs(hash).toString(16);
-    }
-
-    /**
-     * Tool: URL Processor
-     */
-    processURL(input) {
-        try {
-            const url = new URL(input);
-            return {
-                protocol: url.protocol,
-                hostname: url.hostname,
-                pathname: url.pathname,
-                search: url.search,
-                hash: url.hash,
-                origin: url.origin,
-                params: Object.fromEntries(url.searchParams)
-            };
-        } catch (e) {
-            return { error: 'Invalid URL' };
-        }
-    }
-
-    /**
-     * Tool: Regex Tester
-     */
-    processRegex(input) {
-        // Simple regex pattern extraction from input
-        try {
-            const match = input.match(/^\/(.+)\/([gimsu]*)$/);
-            if (!match) {
-                return { error: 'Invalid regex format. Use /pattern/flags' };
-            }
-
-            const regex = new RegExp(match[1], match[2]);
-            return {
-                pattern: match[1],
-                flags: match[2],
-                test: 'Ready to test strings'
-            };
-        } catch (e) {
-            return { error: e.message };
-        }
-    }
-
-    /**
-     * Tool: Timestamp Converter
-     */
-    processTimestamp(input) {
-        const num = parseInt(input, 10);
-        if (isNaN(num)) {
-            return { error: 'Invalid timestamp' };
-        }
-
-        const date = new Date(num * 1000);
-        return {
-            unix: num,
-            iso: date.toISOString(),
-            readable: date.toString(),
-            utc: date.toUTCString()
-        };
-    }
-
-    /**
-     * Tool: IP Address Analyzer
-     */
-    processIP(input) {
-        if (!this.isValidIP(input)) {
-            return { error: 'Invalid IP address' };
-        }
-
-        const parts = input.split('.').map(Number);
-        const isPrivate = 
-            (parts[0] === 10) ||
-            (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
-            (parts[0] === 192 && parts[1] === 168);
-
-        return {
-            address: input,
-            binary: parts.map(p => p.toString(2).padStart(8, '0')).join('.'),
-            hex: parts.map(p => p.toString(16).padStart(2, '0')).join(':'),
-            isPrivate,
-            class: this.getIPClass(parts[0])
-        };
-    }
-
-    /**
-     * Determine IP class
-     */
-    getIPClass(firstOctet) {
-        if (firstOctet < 128) return 'A';
-        if (firstOctet < 192) return 'B';
-        if (firstOctet < 224) return 'C';
-        if (firstOctet < 240) return 'D';
-        return 'E';
-    }
-
-    /**
-     * Copy output to clipboard
-     */
-    copyToClipboard(text) {
-        navigator.clipboard.writeText(text).then(() => {
-            this.showNotification('Copied to clipboard!');
-        });
-    }
-
-    /**
-     * Generate shareable URL with state encoded in hash
-     */
-    generateShareableLink() {
-        const encoded = btoa(JSON.stringify(this.state));
-        const link = `${window.location.origin}${window.location.pathname}#state=${encoded}`;
-        this.copyToClipboard(link);
-    }
-
-    /**
-     * Load state from URL hash
-     */
-    loadFromHash() {
-        const hash = window.location.hash.substring(1);
-        if (hash.startsWith('state=')) {
-            try {
-                const decoded = JSON.parse(atob(hash.substring(6)));
-                this.state = decoded;
-                this.saveState();
-                this.render();
-            } catch (e) {
-                console.warn('Failed to load state from URL');
-            }
-        }
-    }
-
-    /**
-     * Global keyboard shortcuts
-     */
-    attachGlobalShortcuts() {
-        document.addEventListener('keydown', (e) => {
-            // Cmd+K or Ctrl+K to open command palette
-            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-                e.preventDefault();
-                this.openCommandPalette();
-            }
-
-            // Cmd+Shift+L or Ctrl+Shift+L to get shareable link
-            if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'l') {
-                e.preventDefault();
-                this.generateShareableLink();
-            }
-
-            // Cmd+L or Ctrl+L to focus input
-            if ((e.metaKey || e.ctrlKey) && e.key === 'l') {
-                e.preventDefault();
-                document.getElementById('smart-input')?.focus();
-            }
-        });
-
-        window.addEventListener('hashchange', () => this.loadFromHash());
-        this.loadFromHash();
-    }
-
-    /**
-     * Command palette modal
-     */
-    openCommandPalette() {
-        const palette = document.getElementById('command-palette');
-        if (!palette) return;
-        
-        palette.style.display = 'flex';
-        const input = palette.querySelector('input');
-        input?.focus();
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                palette.style.display = 'none';
-            }
-        }, { once: true });
-    }
-
-    /**
-     * Show temporary notification
-     */
-    showNotification(message) {
-        const notif = document.createElement('div');
-        notif.style.cssText = `
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: var(--accent-primary);
-            color: white;
-            padding: 12px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            z-index: 9999;
-            animation: slideIn 0.3s ease-out;
-        `;
-        notif.textContent = message;
-        document.body.appendChild(notif);
-
-        setTimeout(() => notif.remove(), 3000);
-    }
-
-    /**
-     * Render the UI
-     */
-    render() {
-        this.renderToolCards();
-        this.renderDetectedType();
-    }
-
-    /**
-     * Render tool output cards
-     */
-    renderToolCards() {
-        const container = document.getElementById('tool-cards');
-        if (!container || !this.state.input) return;
-
-        container.innerHTML = '';
-
-        for (const [key, tool] of Object.entries(this.tools)) {
-            const output = this.state.outputs[key];
-            if (!output || output.error === undefined && Object.keys(output).length === 0) continue;
-
-            const card = document.createElement('div');
-            card.className = 'tool-card';
-            card.style.cssText = `
-                background: var(--bg-panel);
-                border: 1px solid var(--border-light);
-                border-radius: var(--radius-lg);
-                padding: var(--spacing-lg);
-                margin-bottom: var(--spacing-md);
-            `;
-
-            let content = `<h3 style="color: var(--accent-primary); margin-bottom: var(--spacing-md);">${tool.icon} ${tool.name}</h3>`;
-
-            if (output.error) {
-                content += `<p style="color: var(--accent-error);">⚠️ ${output.error}</p>`;
-            } else {
-                content += `<pre style="
-                    background: var(--bg-primary);
-                    padding: var(--spacing-md);
-                    border-radius: var(--radius-md);
-                    overflow-x: auto;
-                    color: var(--accent-success);
-                    font-size: 12px;
-                    line-height: 1.4;
-                ">${JSON.stringify(output, null, 2)}</pre>`;
-                
-                content += `<button onclick="window.librehub.copyToClipboard('${JSON.stringify(output, null, 2).replace(/'/g, "\\'")}');" 
-                    style="
-                    background: var(--accent-primary);
-                    color: white;
-                    border: none;
-                    padding: 8px 12px;
-                    border-radius: 6px;
-                    cursor: pointer;
-                    margin-top: 8px;
-                ">📋 Copy</button>`;
-            }
-
-            card.innerHTML = content;
-            container.appendChild(card);
-        }
-    }
-
-    /**
-     * Render detected input type indicator
-     */
-    renderDetectedType() {
-        const indicator = document.getElementById('detected-type');
-        if (!indicator) return;
-
-        if (this.state.detectedType && this.state.input) {
-            indicator.style.display = 'inline-block';
-            const tool = this.tools[this.state.detectedType];
-            indicator.innerHTML = `
-                <span style="
-                    background: var(--accent-primary);
-                    color: white;
-                    padding: 4px 12px;
-                    border-radius: 20px;
-                    font-size: 12px;
-                    font-weight: 600;
-                ">
-                    ${tool.icon} Auto-detected: ${tool.name}
-                </span>
-            `;
-        } else {
-            indicator.style.display = 'none';
-        }
+    } catch (error) {
+        throw new Error(`Could not decode JWT header or payload: ${error.message}`);
     }
 }
 
-// Initialize on page load
-window.librehub = null;
-document.addEventListener('DOMContentLoaded', () => {
-    window.librehub = new LibreHubEngine();
-});
+export function formatJson(source) {
+    return JSON.stringify(JSON.parse(source), null, 2);
+}
+
+export function diffJson(leftSource, rightSource) {
+    const left = JSON.parse(leftSource);
+    const right = JSON.parse(rightSource);
+    const differences = [];
+
+    function compare(a, b, path) {
+        const canRecurse = value => value !== null && typeof value === 'object';
+        if (canRecurse(a) && canRecurse(b) && Array.isArray(a) === Array.isArray(b)) {
+            const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+            for (const key of keys) {
+                const childPath = Array.isArray(a) ? `${path}[${key}]` : `${path}.${key}`;
+                if (!Object.prototype.hasOwnProperty.call(a, key)) {
+                    differences.push(`+ ${childPath}: ${JSON.stringify(b[key])}`);
+                } else if (!Object.prototype.hasOwnProperty.call(b, key)) {
+                    differences.push(`- ${childPath}: ${JSON.stringify(a[key])}`);
+                } else {
+                    compare(a[key], b[key], childPath);
+                }
+            }
+        } else if (!Object.is(a, b)) {
+            differences.push(`~ ${path}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`);
+        }
+    }
+
+    compare(left, right, '$');
+    return differences.length ? differences.join('\n') : 'No differences.';
+}
+
+export function testRegex(pattern, flags, text) {
+    if (pattern.length > 500) throw new Error('Pattern is too long (maximum 500 characters).');
+    if (text.length > 100000) throw new Error('Test text is too long (maximum 100,000 characters).');
+
+    const expression = new RegExp(pattern, flags);
+    const matches = [];
+    if (expression.global || expression.sticky) {
+        let match;
+        while ((match = expression.exec(text)) !== null) {
+            matches.push({ match: match[0], index: match.index });
+            if (match[0] === '') expression.lastIndex += 1;
+            if (matches.length >= 1000) break;
+        }
+    } else {
+        const match = expression.exec(text);
+        if (match) matches.push({ match: match[0], index: match.index });
+    }
+
+    return matches.length
+        ? `${matches.length}${matches.length === 1000 ? '+' : ''} match(es):\n${matches.map(item => `@${item.index}: ${JSON.stringify(item.match)}`).join('\n')}`
+        : 'No matches.';
+}

@@ -22,8 +22,10 @@
 
 .os-window {
     position: absolute;
-    width: 500px;
-    height: 400px;
+    width: min(500px, calc(100% - 24px));
+    height: min(400px, calc(100% - 24px));
+    min-width: 260px;
+    min-height: 220px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-light);
     border-radius: var(--radius-lg);
@@ -36,6 +38,19 @@
     cursor: grab;
     backdrop-filter: var(--backdrop-blur);
     z-index: 10;
+}
+
+.os-window[hidden] {
+    display: none;
+}
+
+.os-window .window-header {
+    cursor: grab;
+}
+
+.os-window .window-controls,
+.os-window .window-controls button {
+    cursor: pointer;
 }
 
 .os-window:active {

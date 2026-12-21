@@ -1,33 +1,25 @@
 export function initApiDocs() {
-    const container = document.getElementById('hitl-queue-container');
+    const container = document.getElementById('api-docs-content');
     if (!container) return;
 
-    const mockQueue = [
-        { id: 'req_01', task: 'Deploy autonomous agent script', status: 'Pending Approval' },
-        { id: 'req_02', task: 'Modify Virtual File System root', status: 'Pending Approval' }
+    const items = [
+        ['Standard utilities', 'Run entirely in the page; no backend API is called.'],
+        ['File hashing', 'Uses the browser Web Crypto API after you select a file.'],
+        ['WebGPU model', 'Loads the runtime and model only after you click the opt-in load button.'],
+        ['Local AI endpoint', 'Sends prompts directly to the loopback endpoint you configure, only after submission.']
     ];
 
-    function render() {
-        container.innerHTML = `
-            <h4>Human-in-the-Loop Active Queue</h4>
-            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
-                ${mockQueue.map(item => `
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-primary); border-radius: 6px; border: 1px solid var(--border);">
-                        <span><strong>[${item.id}]</strong>${item.task} — <em>${item.status}</em></span>${item.status === 'Pending Approval' ? `<button data-id="${item.id}" class="nav-btn approve-btn" style="padding: 0.25rem 0.5rem; font-size:0.8rem;">Approve</button>` : '<span style="color: #38bdf8;">Approved ✓</span>'}
-                    </div>
-                `).join('')}
-            </div>
-        `;
+    const heading = document.createElement('h3');
+    heading.textContent = 'Runtime & data flow';
+    const list = document.createElement('ul');
+    list.className = 'info-list';
+    items.forEach(([label, description]) => {
+        const item = document.createElement('li');
+        const strong = document.createElement('strong');
+        strong.textContent = `${label}: `;
+        item.append(strong, document.createTextNode(description));
+        list.appendChild(item);
+    });
 
-        container.querySelectorAll('.approve-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const id = e.target.dataset.id;
-                const req = mockQueue.find(r => r.id === id);
-                if (req) req.status = 'Approved';
-                render();
-            });
-        });
-    }
-
-    render();
+    container.replaceChildren(heading, list);
 }
